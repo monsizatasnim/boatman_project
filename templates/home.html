@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}নৌকা ব্যবস্থাপনা - Home{% endblock %}
+{% block content %}
+{% load static %}
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center min-vh-100 py-5">
+      <div class="col-lg-6 text-white">
+        <div class="mb-4">
+          <span style="background:rgba(255,255,255,0.2);padding:8px 20px;border-radius:30px;font-size:1rem">
+            🇧🇩 বাংলাদেশের নৌকা চালকদের জন্য
+          </span>
+        </div>
+        <h1 class="hero-title mb-3">নৌকা<br>ব্যবস্থাপনা<br><span style="color:var(--primary-light)">সিস্টেম</span></h1>
+        <p class="hero-subtitle mb-2">Boatman Management System</p>
+        <p style="font-size:1.1rem;color:rgba(255,255,255,0.8);margin-bottom:40px">
+          আপনার যাত্রা, আয়, নৌকার রক্ষণাবেক্ষণ সব এক জায়গায়<br>
+          <small>Manage trips, earnings and maintenance all in one place</small>
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'register' %}" class="btn btn-warning btn-lg px-5">📝 নিবন্ধন করুন<br><small>Register Now</small></a>
+          <a href="{% url 'login' %}" class="btn btn-lg px-5" style="background:rgba(255,255,255,0.2);color:#fff;border:2px solid rgba(255,255,255,0.5)">
+            🔑 লগইন করুন<br><small>Login</small>
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center mt-5 mt-lg-0">
+        <div class="hero-boat">🚤</div>
+        <div style="color:rgba(255,255,255,0.7);margin-top:10px;font-size:1.1rem">~~~~ নদীর পথে ~~~~</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="py-5" style="background:var(--bg-main)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 style="font-size:2.2rem;font-weight:700">কেন এই অ্যাপ ব্যবহার করবেন?</h2>
+      <p class="text-muted">Why use this app?</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 col-6"><div class="card h-100 text-center p-4"><div style="font-size:3.5rem;margin-bottom:15px">🚤</div><h5 class="fw-bold">যাত্রা ট্র্যাকিং</h5><p class="text-muted small">Trip Tracking</p><p>প্রতিটি যাত্রার তথ্য সংরক্ষণ করুন</p></div></div>
+      <div class="col-md-4 col-6"><div class="card h-100 text-center p-4"><div style="font-size:3.5rem;margin-bottom:15px">💰</div><h5 class="fw-bold">আয় হিসাব</h5><p class="text-muted small">Earnings Tracker</p><p>প্রতিদিনের আয়ের হিসাব রাখুন</p></div></div>
+      <div class="col-md-4 col-6"><div class="card h-100 text-center p-4"><div style="font-size:3.5rem;margin-bottom:15px">⛅</div><h5 class="fw-bold">আবহাওয়া</h5><p class="text-muted small">Weather Alerts</p><p>নদীর আবহাওয়ার সর্বশেষ তথ্য</p></div></div>
+      <div class="col-md-4 col-6"><div class="card h-100 text-center p-4" style="border-top:4px solid var(--accent-red)"><div style="font-size:3.5rem;margin-bottom:15px">🆘</div><h5 class="fw-bold">জরুরি SOS</h5><p class="text-muted small">Emergency SOS</p><p>বিপদে তাৎক্ষণিক সাহায্য পান</p></div></div>
+      <div class="col-md-4 col-6"><div class="card h-100 text-center p-4"><div style="font-size:3.5rem;margin-bottom:15px">🔧</div><h5 class="fw-bold">রক্ষণাবেক্ষণ</h5><p class="text-muted small">Maintenance Log</p><p>নৌকার মেরামতের রেকর্ড রাখুন</p></div></div>
+      <div class="col-md-4 col-6"><div class="card h-100 text-center p-4"><div style="font-size:3.5rem;margin-bottom:15px">📊</div><h5 class="fw-bold">রিপোর্ট</h5><p class="text-muted small">Reports</p><p>মাসিক ও বার্ষিক রিপোর্ট দেখুন</p></div></div>
+    </div>
+  </div>
+</section>
+{% if weather_alerts %}
+<section class="py-4" style="background:#fff3cd">
+  <div class="container">
+    <h5 class="fw-bold text-center mb-3">⚠️ আবহাওয়া সতর্কতা / Weather Warning</h5>
+    {% for alert in weather_alerts %}<div class="alert alert-danger"><strong>🔴 {{ alert.region }}:</strong> {{ alert.description_bn|default:alert.description }}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+<section class="py-5 animated-bg">
+  <div class="container">
+    <h2 class="text-center text-white fw-bold mb-5">কিভাবে ব্যবহার করবেন? / How to Use?</h2>
+    <div class="row g-4">
+      <div class="col-md-3 col-6 text-center text-white"><div style="font-size:4rem;margin-bottom:15px">📝</div><h6 class="fw-bold">নিবন্ধন করুন</h6><p class="small opacity-75">Register</p></div>
+      <div class="col-md-3 col-6 text-center text-white"><div style="font-size:4rem;margin-bottom:15px">🔑</div><h6 class="fw-bold">লগইন করুন</h6><p class="small opacity-75">Login</p></div>
+      <div class="col-md-3 col-6 text-center text-white"><div style="font-size:4rem;margin-bottom:15px">🚤</div><h6 class="fw-bold">যাত্রা যোগ করুন</h6><p class="small opacity-75">Add Trip</p></div>
+      <div class="col-md-3 col-6 text-center text-white"><div style="font-size:4rem;margin-bottom:15px">💰</div><h6 class="fw-bold">আয় দেখুন</h6><p class="small opacity-75">Track Earnings</p></div>
+    </div>
+    <div class="text-center mt-5">
+      <a href="{% url 'register' %}" class="btn btn-warning btn-lg px-5 py-3" style="font-size:1.3rem">📝 এখনই শুরু করুন →</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

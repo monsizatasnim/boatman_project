@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}আমার প্রোফাইল{% endblock %}
+{% block content %}
+{% load widget_tweaks %}
+<div class="page-title"><span class="page-title-icon">👤</span>আমার প্রোফাইল</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card text-center p-4">
+      <div class="d-flex justify-content-center mb-3">{% if profile.photo %}<img src="{{ profile.photo.url }}" class="profile-avatar" style="width:150px;height:150px">{% else %}<div class="profile-avatar-placeholder" style="width:150px;height:150px;font-size:4rem">👤</div>{% endif %}</div>
+      <h4 class="fw-bold">{{ user.get_full_name|default:user.username }}</h4>
+      <p class="text-muted">@{{ user.username }}</p>
+      {% if profile.is_verified %}<span class="badge bg-success mb-3" style="font-size:0.9rem;padding:8px 15px">✅ যাচাইকৃত</span>{% else %}<span class="badge bg-warning text-dark mb-3" style="font-size:0.9rem;padding:8px 15px">⏳ যাচাই বাকি</span>{% endif %}
+      <div class="row g-3 text-center mt-2">
+        <div class="col-4"><div class="fw-bold" style="font-size:1.4rem;color:var(--primary)">{{ total_trips }}</div><small class="text-muted">যাত্রা</small></div>
+        <div class="col-4"><div class="fw-bold" style="font-size:1.2rem;color:var(--accent-green)">৳{{ total_earnings|floatformat:0 }}</div><small class="text-muted">মোট আয়</small></div>
+        <div class="col-4"><div class="fw-bold" style="font-size:1.4rem;color:var(--accent)">{{ total_passengers }}</div><small class="text-muted">যাত্রী</small></div>
+      </div>
+      <div class="mt-4 text-start">
+        <div class="mb-2"><strong>🚤 নৌকা:</strong> {{ profile.boat_name }}</div>
+        <div class="mb-2"><strong>🏠 ঘাট:</strong> {{ profile.home_ghat }}</div>
+        <div class="mb-2"><strong>📱 ফোন:</strong> {{ profile.phone }}</div>
+        <div class="mb-2"><strong>⚓ ধরন:</strong> {{ profile.get_boat_type_display }}</div>
+        <div class="mb-2"><strong>📅 অভিজ্ঞতা:</strong> {{ profile.years_experience }} বছর</div>
+        {% if profile.license_number %}<div class="mb-2"><strong>🪪 লাইসেন্স:</strong> {{ profile.license_number }}</div>{% endif %}
+        {% if profile.emergency_contact %}<div class="mb-2"><strong>🆘 জরুরি:</strong> {{ profile.emergency_contact_name|default:"" }} - {{ profile.emergency_contact }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body p-4">
+        <div class="section-header"><span class="section-icon">✏️</span><h5>প্রোফাইল আপডেট</h5></div>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">প্রথম নাম</label>{% render_field form.first_name class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">শেষ নাম</label>{% render_field form.last_name class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">📱 ফোন</label>{% render_field form.phone class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">🚤 নৌকার নাম</label>{% render_field form.boat_name class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">নৌকার ধরন</label>{% render_field form.boat_type class="form-select form-select-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">🏠 বাড়ির ঘাট</label>{% render_field form.home_ghat class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">🆘 জরুরি যোগাযোগ</label>{% render_field form.emergency_contact class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">যোগাযোগকারীর নাম</label>{% render_field form.emergency_contact_name class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">📅 অভিজ্ঞতা (বছর)</label>{% render_field form.years_experience class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">🪪 লাইসেন্স</label>{% render_field form.license_number class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">নৌকার নিবন্ধন</label>{% render_field form.boat_registration class="form-control form-control-lg" %}</div>
+            <div class="col-md-6"><label class="form-label">📸 প্রোফাইল ছবি</label>{% render_field form.photo class="form-control form-control-lg" %}</div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">💾 প্রোফাইল সংরক্ষণ করুন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

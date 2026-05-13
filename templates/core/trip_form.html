@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{% if action == 'add' %}নতুন যাত্রা{% else %}যাত্রা সম্পাদনা{% endif %}{% endblock %}
+{% block content %}
+{% load widget_tweaks %}
+<div class="page-title"><span class="page-title-icon">{% if action == 'add' %}➕{% else %}✏️{% endif %}</span>{% if action == 'add' %}নতুন যাত্রা যোগ করুন{% else %}যাত্রা সম্পাদনা{% endif %}</div>
+<div class="info-box mb-4">
+  <button onclick="readText('নতুন যাত্রার তথ্য পূরণ করুন। রুট বেছে নিন, যাত্রীর সংখ্যা এবং ভাড়া লিখুন।')" class="btn btn-sm btn-outline-primary me-2">🔊 শুনুন</button>
+  <span>নতুন যাত্রার তথ্য পূরণ করুন</span>
+</div>
+{% if routes %}
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <h6 class="fw-bold mb-3">⚡ দ্রুত রুট বেছে নিন</h6>
+    <div class="row g-2">
+      {% for route in routes %}
+        <div class="col-md-4 col-6">
+          <button type="button" class="btn btn-outline-primary w-100 text-start route-quick-btn" data-route-id="{{ route.id }}" data-route-fare="{{ route.base_fare }}" style="padding:10px 15px;border-radius:10px">
+            <div class="fw-bold" style="font-size:0.9rem">{{ route.start_point }}</div>
+            <div class="text-muted small">↓</div>
+            <div class="fw-bold" style="font-size:0.9rem">{{ route.end_point }}</div>
+            <div class="text-success small fw-bold">৳{{ route.base_fare }}</div>
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+<div class="card">
+  <div class="card-body p-4">
+    <form method="post" id="tripForm">
+      {% csrf_token %}
+      <div class="row g-4">
+        <div class="col-12"><div class="section-header"><span class="section-icon">📍</span><h5>রুট তথ্য</h5></div></div>
+        <div class="col-md-4"><label class="form-label">📋 নির্ধারিত রুট</label>{% render_field form.route id="id_route" class="form-select form-select-lg" %}</div>
+        <div class="col-md-4"><label class="form-label">🏁 শুরুর স্থান</label>{% render_field form.custom_start class="form-control form-control-lg" placeholder="যাত্রা শুরু কোথা থেকে?" %}</div>
+        <div class="col-md-4"><label class="form-label">🏁 শেষের স্থান</label>{% render_field form.custom_end class="form-control form-control-lg" placeholder="কোথায় যাচ্ছেন?" %}</div>
+        <div class="col-12 mt-2"><div class="section-header"><span class="section-icon">🚤</span><h5>যাত্রার তথ্য</h5></div></div>
+        <div class="col-md-6 col-lg-3"><label class="form-label">📅 যাত্রার সময় *</label>{% render_field form.departure_time class="form-control form-control-lg" %}</div>
+        <div class="col-md-6 col-lg-3"><label class="form-label">👥 যাত্রীর সংখ্যা</label>{% render_field form.passenger_count class="form-control form-control-lg" %}</div>
+        <div class="col-md-6 col-lg-3"><label class="form-label">💰 ভাড়া (টাকা)</label>{% render_field form.fare id="id_fare" class="form-control form-control-lg" %}</div>
+        <div class="col-md-6 col-lg-3"><label class="form-label">📦 মালামাল (কেজি)</label>{% render_field form.cargo_weight_kg class="form-control form-control-lg" %}</div>
+        <div class="col-md-6"><label class="form-label">⛅ আবহাওয়া</label>{% render_field form.weather_condition class="form-select form-select-lg" %}</div>
+        <div class="col-md-6"><label class="form-label">📝 নোট</label>{% render_field form.notes class="form-control form-control-lg" rows="2" %}</div>
+      </div>
+      <div class="d-flex gap-3 mt-4 flex-wrap">
+        <button type="submit" class="btn btn-primary btn-lg px-5">{% if action == 'add' %}✅ যাত্রা যোগ করুন{% else %}💾 সংরক্ষণ{% endif %}</button>
+        <a href="{% url 'trip_list' %}" class="btn btn-outline-secondary btn-lg px-5">← ফিরে যান</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('.route-quick-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const routeSelect = document.getElementById('id_route');
+    const fareInput = document.getElementById('id_fare');
+    for (let option of routeSelect.options) { if (option.value == this.dataset.routeId) { option.selected = true; break; } }
+    if (!fareInput.value || fareInput.value == '0') fareInput.value = this.dataset.routeFare;
+    document.querySelectorAll('.route-quick-btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-outline-primary'); });
+    this.classList.remove('btn-outline-primary'); this.classList.add('btn-primary');
+  });
+});
+</script>
+{% endblock %}

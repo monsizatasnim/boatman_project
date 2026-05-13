@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}আয়-রোজগার{% endblock %}
+{% block content %}
+<div class="page-title"><span class="page-title-icon">💰</span>আয়-রোজগারের হিসাব</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card stat-green"><span class="stat-icon">💰</span><span class="stat-value">৳{{ total_earnings|floatformat:0 }}</span><span class="stat-label">মোট আয়<br><small>Total</small></span></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card stat-blue"><span class="stat-icon">📅</span><span class="stat-value">৳{{ today_earnings|floatformat:0 }}</span><span class="stat-label">আজকের আয়<br><small>Today</small></span></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card stat-orange"><span class="stat-icon">📆</span><span class="stat-value">৳{{ week_earnings|floatformat:0 }}</span><span class="stat-label">এই সপ্তাহ<br><small>This Week</small></span></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card stat-teal"><span class="stat-icon">📊</span><span class="stat-value">৳{{ avg_fare|floatformat:0 }}</span><span class="stat-label">গড় ভাড়া<br><small>Avg Fare</small></span></div></div>
+</div>
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <h6 class="fw-bold mb-3">🔍 তারিখ অনুযায়ী ফিল্টার</h6>
+    <form method="get" class="d-flex gap-3 flex-wrap align-items-end">
+      <div><label class="form-label">শুরুর তারিখ</label><input type="date" name="from" value="{{ date_from }}" class="form-control"></div>
+      <div><label class="form-label">শেষের তারিখ</label><input type="date" name="to" value="{{ date_to }}" class="form-control"></div>
+      <button type="submit" class="btn btn-primary">🔍 দেখুন</button>
+      <a href="{% url 'earnings' %}" class="btn btn-outline-secondary">✖ রিসেট</a>
+    </form>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <div class="section-header"><span class="section-icon">📊</span><h5>মাসিক আয়ের চার্ট</h5></div>
+    <div class="chart-container"><canvas id="earningsChart" data-chart="{{ monthly_data }}"></canvas></div>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <div class="section-header"><span class="section-icon">📋</span><h5>মাসিক বিবরণ</h5></div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>মাস</th><th>যাত্রা সংখ্যা</th><th>মোট আয়</th></tr></thead>
+        <tbody>
+          {% for month in monthly_data_list %}
+            <tr><td><strong>{{ month.month_bn }}</strong><br><small class="text-muted">{{ month.month }}</small></td><td><span class="badge bg-info text-dark" style="font-size:0.95rem;padding:8px 12px">{{ month.trips }} টি</span></td><td><strong class="text-success" style="font-size:1.1rem">৳{{ month.earning|floatformat:0 }}</strong></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% if recent_trips %}
+<div class="card">
+  <div class="card-body p-4">
+    <div class="section-header"><span class="section-icon">💸</span><h5>সাম্প্রতিক আয়</h5></div>
+    {% for trip in recent_trips %}
+      <div class="trip-card completed mb-2">
+        <div class="d-flex justify-content-between align-items-center">
+          <div><strong>{{ trip.get_start }} → {{ trip.get_end }}</strong><div class="text-muted small">{{ trip.departure_time|date:"d M Y, H:i" }} | 👥 {{ trip.passenger_count }} জন</div></div>
+          <div class="text-end"><div class="fw-bold text-success" style="font-size:1.3rem">৳{{ trip.fare }}</div></div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

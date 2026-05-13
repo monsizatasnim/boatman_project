@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}নিবন্ধন - Register{% endblock %}
+{% block content %}
+{% load widget_tweaks %}
+<div style="background:var(--bg-main);min-height:100vh;padding:40px 0">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10">
+        <div class="card p-4 p-md-5">
+          <div class="text-center mb-5">
+            <div style="font-size:4rem">📝</div>
+            <h2 class="fw-bold" style="color:var(--primary)">নিবন্ধন ফর্ম</h2>
+            <p class="text-muted">Boatman Registration Form</p>
+            <button onclick="readText('নৌকা চালক নিবন্ধন ফর্ম। আপনার সব তথ্য সঠিকভাবে পূরণ করুন।')" class="btn btn-sm btn-outline-primary">🔊 শুনুন</button>
+          </div>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-4 p-4 rounded-3" style="background:#f8fbff;border-left:4px solid var(--primary)">
+              <h5 class="fw-bold mb-3">🔑 অ্যাকাউন্ট তথ্য / Account Info</h5>
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">👤 ব্যবহারকারীর নাম *</label><input type="text" name="username" class="form-control form-control-lg" placeholder="ইংরেজিতে নাম" required></div>
+                <div class="col-md-6"><label class="form-label">🔒 পাসওয়ার্ড *</label><input type="password" name="password" class="form-control form-control-lg" placeholder="৬+ অক্ষর" required></div>
+                <div class="col-md-6"><label class="form-label">প্রথম নাম</label><input type="text" name="first_name" class="form-control form-control-lg" placeholder="আপনার নাম"></div>
+                <div class="col-md-6"><label class="form-label">শেষ নাম</label><input type="text" name="last_name" class="form-control form-control-lg" placeholder="পদবি"></div>
+              </div>
+            </div>
+            <div class="mb-4 p-4 rounded-3" style="background:#f0fff4;border-left:4px solid #2dc653">
+              <h5 class="fw-bold mb-3">👤 ব্যক্তিগত তথ্য / Personal Info</h5>
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">📱 ফোন নম্বর *</label>{% render_field form.phone class="form-control form-control-lg" %}</div>
+                <div class="col-md-6"><label class="form-label">🪪 জাতীয় পরিচয়পত্র</label>{% render_field form.nid_number class="form-control form-control-lg" %}</div>
+                <div class="col-12"><label class="form-label">📸 ছবি / Photo</label>{% render_field form.photo class="form-control form-control-lg" %}</div>
+              </div>
+            </div>
+            <div class="mb-4 p-4 rounded-3" style="background:#fff8f0;border-left:4px solid var(--accent)">
+              <h5 class="fw-bold mb-3">🚤 নৌকার তথ্য / Boat Info</h5>
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">নৌকার নাম *</label>{% render_field form.boat_name class="form-control form-control-lg" %}</div>
+                <div class="col-md-6"><label class="form-label">নৌকার ধরন *</label>{% render_field form.boat_type class="form-select form-select-lg" %}</div>
+                <div class="col-md-6"><label class="form-label">নৌকার নিবন্ধন</label>{% render_field form.boat_registration class="form-control form-control-lg" %}</div>
+                <div class="col-md-6"><label class="form-label">লাইসেন্স নম্বর</label>{% render_field form.license_number class="form-control form-control-lg" %}</div>
+                <div class="col-md-6"><label class="form-label">বাড়ির ঘাট *</label>{% render_field form.home_ghat class="form-control form-control-lg" %}</div>
+                <div class="col-md-6"><label class="form-label">অভিজ্ঞতা (বছর)</label>{% render_field form.years_experience class="form-control form-control-lg" %}</div>
+              </div>
+            </div>
+            <div class="mb-4 p-4 rounded-3" style="background:#fff5f5;border-left:4px solid var(--accent-red)">
+              <h5 class="fw-bold mb-3">🆘 জরুরি যোগাযোগ / Emergency Contact</h5>
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">📱 জরুরি নম্বর *</label>{% render_field form.emergency_contact class="form-control form-control-lg" %}</div>
+                <div class="col-md-6"><label class="form-label">👤 যোগাযোগকারীর নাম</label>{% render_field form.emergency_contact_name class="form-control form-control-lg" %}</div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100" style="font-size:1.4rem;padding:18px">✅ নিবন্ধন সম্পন্ন করুন / Register</button>
+            <p class="text-center mt-3">ইতোমধ্যে অ্যাকাউন্ট আছে? <a href="{% url 'login' %}">লগইন করুন</a></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

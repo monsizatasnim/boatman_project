@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}আমার যাত্রা{% endblock %}
+{% block content %}
+<div class="page-title"><span class="page-title-icon">🚤</span>আমার যাত্রার তালিকা / My Trips</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="stat-card stat-blue"><span class="stat-icon">📋</span><span class="stat-value">{{ stats.total }}</span><span class="stat-label">মোট / Total</span></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card stat-green"><span class="stat-icon">✅</span><span class="stat-value">{{ stats.completed }}</span><span class="stat-label">সম্পন্ন</span></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card stat-orange"><span class="stat-icon">💰</span><span class="stat-value">৳{{ stats.total_earnings|floatformat:0 }}</span><span class="stat-label">মোট আয়</span></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card stat-teal"><span class="stat-icon">👥</span><span class="stat-value">{{ stats.total_passengers }}</span><span class="stat-label">মোট যাত্রী</span></div></div>
+</div>
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'trip_list' %}" class="btn {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">📋 সব</a>
+        <a href="?status=ongoing" class="btn {% if status_filter == 'ongoing' %}btn-warning{% else %}btn-outline-warning{% endif %}">🚤 চলমান</a>
+        <a href="?status=completed" class="btn {% if status_filter == 'completed' %}btn-success{% else %}btn-outline-success{% endif %}">✅ সম্পন্ন</a>
+        <a href="?status=planned" class="btn {% if status_filter == 'planned' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">📅 পরিকল্পিত</a>
+      </div>
+      <a href="{% url 'trip_add' %}" class="btn btn-primary btn-lg">➕ নতুন যাত্রা</a>
+    </div>
+  </div>
+</div>
+{% if trips %}
+  <div class="d-md-none">
+    {% for trip in trips %}
+      <div class="trip-card {{ trip.status }} mb-3">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div><div class="fw-bold" style="font-size:1.1rem">📍 {{ trip.get_start }} → {{ trip.get_end }}</div><div class="text-muted small">{{ trip.departure_time|date:"d M Y, H:i" }}</div></div>
+          <span class="badge {% if trip.status == 'completed' %}bg-success{% elif trip.status == 'ongoing' %}bg-warning text-dark{% elif trip.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">{{ trip.get_status_display }}</span>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><small class="text-muted">যাত্রী</small><div class="fw-bold">👥 {{ trip.passenger_count }} জন</div></div>
+          <div class="col-6"><small class="text-muted">ভাড়া</small><div class="fw-bold text-success">💰 ৳{{ trip.fare }}</div></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          {% if trip.status == 'planned' %}<form method="post" action="{% url 'trip_start' trip.pk %}" class="trip-action-form" data-action="start">{% csrf_token %}<button class="btn btn-warning btn-sm">🚤 শুরু</button></form>{% endif %}
+          {% if trip.status == 'ongoing' %}<form method="post" action="{% url 'trip_complete' trip.pk %}" class="trip-action-form" data-action="complete">{% csrf_token %}<button class="btn btn-success btn-sm">✅ শেষ</button></form>{% endif %}
+          <a href="{% url 'trip_edit' trip.pk %}" class="btn btn-outline-primary btn-sm">✏️</a>
+          <form method="post" action="{% url 'trip_delete' trip.pk %}" class="trip-action-form" data-action="delete">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">🗑️</button></form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="d-none d-md-block table-container">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>রুট</th><th>তারিখ</th><th>যাত্রী</th><th>ভাড়া</th><th>আবহাওয়া</th><th>অবস্থা</th><th>কাজ</th></tr></thead>
+      <tbody>
+        {% for trip in trips %}
+          <tr>
+            <td><strong>{{ trip.get_start }}</strong> → {{ trip.get_end }}</td>
+            <td>{{ trip.departure_time|date:"d M Y" }}<br><small class="text-muted">{{ trip.departure_time|date:"H:i" }}</small></td>
+            <td><span class="badge bg-info text-dark">{{ trip.passenger_count }} জন</span></td>
+            <td><strong class="text-success">৳{{ trip.fare }}</strong></td>
+            <td>{{ trip.get_weather_condition_display }}</td>
+            <td><span class="badge {% if trip.status == 'completed' %}bg-success{% elif trip.status == 'ongoing' %}bg-warning text-dark{% elif trip.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">{{ trip.get_status_display }}</span></td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                {% if trip.status == 'planned' %}<form method="post" action="{% url 'trip_start' trip.pk %}" class="trip-action-form" data-action="start">{% csrf_token %}<button class="btn btn-warning btn-sm">🚤</button></form>{% endif %}
+                {% if trip.status == 'ongoing' %}<form method="post" action="{% url 'trip_complete' trip.pk %}" class="trip-action-form" data-action="complete">{% csrf_token %}<button class="btn btn-success btn-sm">✅</button></form>{% endif %}
+                <a href="{% url 'trip_edit' trip.pk %}" class="btn btn-outline-primary btn-sm">✏️</a>
+                <form method="post" action="{% url 'trip_delete' trip.pk %}" class="trip-action-form" data-action="delete">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">🗑️</button></form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card"><div class="card-body text-center py-5"><div style="font-size:5rem">🚤</div><h4>কোনো যাত্রা নেই</h4><a href="{% url 'trip_add' %}" class="btn btn-primary btn-lg mt-2">➕ নতুন যাত্রা</a></div></div>
+{% endif %}
+{% endblock %}

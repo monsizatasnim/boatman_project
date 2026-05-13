@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}ড্যাশবোর্ড{% endblock %}
+{% block content %}
+<div class="card mb-4 water-wave" style="background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h3 class="fw-bold mb-1">🚤 স্বাগতম, {{ user.get_full_name|default:user.username }}!</h3>
+        <p class="mb-0 opacity-85">আজকে কেমন যাত্রা হবে?</p>
+        {% if profile.boat_name %}<small class="opacity-75">🚤 {{ profile.boat_name }} | 🏠 {{ profile.home_ghat }}</small>{% endif %}
+      </div>
+      <div class="text-end">
+        {% if profile.photo %}<img src="{{ profile.photo.url }}" class="profile-avatar" style="width:80px;height:80px">{% else %}<div style="font-size:4rem">👤</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% if weather %}
+<div class="weather-card-{{ weather.condition }} card mb-4 p-3">
+  <div class="d-flex align-items-center gap-3">
+    <span style="font-size:2.5rem">{% if weather.condition == 'safe' %}✅{% elif weather.condition == 'caution' %}⚠️{% else %}🔴{% endif %}</span>
+    <div>
+      <strong style="font-size:1.1rem">{% if weather.condition == 'safe' %}আজ নদী নিরাপদ{% elif weather.condition == 'caution' %}সতর্ক থাকুন{% else %}বিপদ সংকেত!{% endif %}</strong>
+      <p class="mb-0">{{ weather.description_bn|default:weather.description }}</p>
+      <small>বাতাস: {{ weather.wind_speed_kmh }} কি.মি./ঘণ্টা | ঢেউ: {{ weather.wave_height_m }} মিটার</small>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% if active_trip %}
+<div class="card mb-4 p-4" style="background:linear-gradient(135deg,#ff6b35,#f77f00);color:#fff">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h5 class="fw-bold mb-1">🚤 যাত্রা চলমান!</h5>
+      <p class="mb-1">{{ active_trip.get_start }} → {{ active_trip.get_end }}</p>
+      <small>{{ active_trip.passenger_count }} জন যাত্রী | ৳{{ active_trip.fare }}</small>
+    </div>
+    <form method="post" action="{% url 'trip_complete' active_trip.pk %}" class="trip-action-form" data-action="complete">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-lg" style="background:#fff;color:#f77f00;font-weight:700">✅ যাত্রা শেষ</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><a href="{% url 'trip_list' %}" style="text-decoration:none"><div class="stat-card stat-blue"><span class="stat-icon">🚤</span><span class="stat-value animate-number" data-target="{{ total_trips }}">{{ total_trips }}</span><span class="stat-label">মোট যাত্রা<br><small>Total Trips</small></span></div></a></div>
+  <div class="col-6 col-md-3"><a href="{% url 'earnings' %}" style="text-decoration:none"><div class="stat-card stat-green"><span class="stat-icon">💰</span><span class="stat-value">৳{{ monthly_earnings|floatformat:0 }}</span><span class="stat-label">এই মাসের আয়<br><small>Monthly</small></span></div></a></div>
+  <div class="col-6 col-md-3"><a href="{% url 'trip_list' %}" style="text-decoration:none"><div class="stat-card stat-orange"><span class="stat-icon">📅</span><span class="stat-value animate-number" data-target="{{ today_trips }}">{{ today_trips }}</span><span class="stat-label">আজকের যাত্রা<br><small>Today</small></span></div></a></div>
+  <div class="col-6 col-md-3"><a href="{% url 'earnings' %}" style="text-decoration:none"><div class="stat-card stat-purple"><span class="stat-icon">📊</span><span class="stat-value">৳{{ total_earnings|floatformat:0 }}</span><span class="stat-label">মোট আয়<br><small>Total</small></span></div></a></div>
+</div>
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <div class="section-header"><span class="section-icon">⚡</span><h5>দ্রুত কাজ / Quick Actions</h5></div>
+    <div class="row g-3">
+      <div class="col-4 col-md-2"><a href="{% url 'trip_add' %}" class="quick-btn"><span class="btn-icon">🚤</span><span class="btn-label">নতুন যাত্রা</span><span class="btn-label-en">New Trip</span></a></div>
+      <div class="col-4 col-md-2"><a href="{% url 'earnings' %}" class="quick-btn"><span class="btn-icon">💰</span><span class="btn-label">আয় দেখুন</span><span class="btn-label-en">Earnings</span></a></div>
+      <div class="col-4 col-md-2"><a href="{% url 'weather' %}" class="quick-btn"><span class="btn-icon">⛅</span><span class="btn-label">আবহাওয়া</span><span class="btn-label-en">Weather</span></a></div>
+      <div class="col-4 col-md-2"><a href="{% url 'maintenance' %}" class="quick-btn"><span class="btn-icon">🔧</span><span class="btn-label">মেরামত</span><span class="btn-label-en">Maintenance</span></a></div>
+      <div class="col-4 col-md-2"><a href="{% url 'profile' %}" class="quick-btn"><span class="btn-icon">👤</span><span class="btn-label">প্রোফাইল</span><span class="btn-label-en">Profile</span></a></div>
+      <div class="col-4 col-md-2"><a href="{% url 'emergency' %}" class="quick-btn quick-btn-sos"><span class="btn-icon">🆘</span><span class="btn-label">SOS জরুরি</span><span class="btn-label-en" style="color:rgba(255,255,255,0.8)">Emergency</span></a></div>
+    </div>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-body p-4">
+        <div class="section-header"><span class="section-icon">📊</span><h5>মাসিক আয় / Monthly Earnings</h5></div>
+        <div class="chart-container"><canvas id="dashChart" data-chart="{{ chart_data }}"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-body p-4">
+        <div class="section-header"><span class="section-icon">🗂️</span><h5>সাম্প্রতিক যাত্রা</h5></div>
+        {% if recent_trips %}
+          {% for trip in recent_trips %}
+            <div class="trip-card {{ trip.status }}">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <strong>{{ trip.get_start }} → {{ trip.get_end }}</strong>
+                  <div class="text-muted small">{{ trip.departure_time|date:"d M Y H:i" }}</div>
+                  <div class="small mt-1">👥 {{ trip.passenger_count }} জন | 💰 ৳{{ trip.fare }}</div>
+                </div>
+                <span class="badge {% if trip.status == 'completed' %}bg-success{% elif trip.status == 'ongoing' %}bg-warning text-dark{% elif trip.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">{{ trip.get_status_display|truncatechars:12 }}</span>
+              </div>
+            </div>
+          {% endfor %}
+          <a href="{% url 'trip_list' %}" class="btn btn-outline-primary w-100 mt-2">সব যাত্রা দেখুন →</a>
+        {% else %}
+          <div class="text-center py-4">
+            <div style="font-size:3rem">🚤</div>
+            <p class="text-muted">এখনো কোনো যাত্রা নেই</p>
+            <a href="{% url 'trip_add' %}" class="btn btn-primary">+ নতুন যাত্রা</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% if announcements %}
+<div class="card mt-4">
+  <div class="card-body p-4">
+    <div class="section-header"><span class="section-icon">📢</span><h5>ঘোষণা / Announcements</h5></div>
+    {% for ann in announcements %}<div class="alert alert-info mb-2"><strong>{{ ann.title_bn|default:ann.title }}</strong>{% if ann.content_bn %}<br><small>{{ ann.content_bn }}</small>{% endif %}</div>{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

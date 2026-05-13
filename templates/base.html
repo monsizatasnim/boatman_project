@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="{% if is_bengali %}bn{% else %}en{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#03045e">
+  <title>{% block title %}নৌকা ব্যবস্থাপনা{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div style="font-size:3rem">🚤</div>
+    <div style="color:#fff;font-weight:700;font-size:1.1rem;margin-top:5px">
+      {% if is_bengali %}নৌকা ব্যবস্থাপনা{% else %}Boatman System{% endif %}
+    </div>
+    {% if user.boatman_profile.photo %}
+      <img src="{{ user.boatman_profile.photo.url }}" alt="Profile"
+        style="width:60px;height:60px;border-radius:50%;border:3px solid rgba(255,255,255,0.5);margin-top:15px;object-fit:cover">
+    {% else %}
+      <div style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;margin:15px auto 0;font-size:1.8rem">👤</div>
+    {% endif %}
+    <div style="color:rgba(255,255,255,0.9);font-size:0.9rem;margin-top:8px">{{ user.get_full_name|default:user.username }}</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <span class="nav-icon">🏠</span><span>{% if is_bengali %}ড্যাশবোর্ড{% else %}Dashboard{% endif %}</span>
+    </a>
+    <a href="{% url 'trip_list' %}" class="{% if 'trip' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon">🚤</span><span>{% if is_bengali %}আমার যাত্রা{% else %}My Trips{% endif %}</span>
+    </a>
+    <a href="{% url 'trip_add' %}">
+      <span class="nav-icon">➕</span><span>{% if is_bengali %}নতুন যাত্রা{% else %}New Trip{% endif %}</span>
+    </a>
+    <a href="{% url 'earnings' %}" class="{% if request.resolver_match.url_name == 'earnings' %}active{% endif %}">
+      <span class="nav-icon">💰</span><span>{% if is_bengali %}আয়-রোজগার{% else %}Earnings{% endif %}</span>
+    </a>
+    <a href="{% url 'weather' %}" class="{% if request.resolver_match.url_name == 'weather' %}active{% endif %}">
+      <span class="nav-icon">⛅</span><span>{% if is_bengali %}আবহাওয়া{% else %}Weather{% endif %}</span>
+    </a>
+    <a href="{% url 'maintenance' %}" class="{% if request.resolver_match.url_name == 'maintenance' %}active{% endif %}">
+      <span class="nav-icon">🔧</span><span>{% if is_bengali %}রক্ষণাবেক্ষণ{% else %}Maintenance{% endif %}</span>
+    </a>
+    <a href="{% url 'emergency' %}" class="{% if request.resolver_match.url_name == 'emergency' %}active{% endif %}" style="color:rgba(255,150,150,0.9)!important">
+      <span class="nav-icon">🆘</span><span>{% if is_bengali %}জরুরি SOS{% else %}Emergency{% endif %}</span>
+    </a>
+    <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+      <span class="nav-icon">👤</span><span>{% if is_bengali %}প্রোফাইল{% else %}Profile{% endif %}</span>
+    </a>
+    <div style="border-top:1px solid rgba(255,255,255,0.1);margin:15px 0;padding-top:15px">
+      {% if is_bengali %}
+        <a href="{% url 'set_language' %}?lang=en&next={{ request.path }}"><span class="nav-icon">🌐</span><span>English</span></a>
+      {% else %}
+        <a href="{% url 'set_language' %}?lang=bn&next={{ request.path }}"><span class="nav-icon">🌐</span><span>বাংলা</span></a>
+      {% endif %}
+      <a href="{% url 'logout' %}" style="color:rgba(255,150,150,0.9)!important">
+        <span class="nav-icon">🚪</span><span>{% if is_bengali %}বের হন{% else %}Logout{% endif %}</span>
+      </a>
+    </div>
+  </div>
+</nav>
+<button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+<main class="main-with-sidebar">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <div id="liveClock" style="font-size:1.2rem;font-weight:600;color:var(--primary)"></div>
+      <div style="font-size:0.85rem;color:var(--text-secondary)">{% now "l, j F Y" %}</div>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+      {% if is_bengali %}
+        <a href="{% url 'set_language' %}?lang=en&next={{ request.path }}" class="lang-toggle">🌐 English</a>
+      {% else %}
+        <a href="{% url 'set_language' %}?lang=bn&next={{ request.path }}" class="lang-toggle">🌐 বাংলা</a>
+      {% endif %}
+      <a href="{% url 'trip_add' %}" class="btn btn-primary btn-sm">➕ {% if is_bengali %}নতুন যাত্রা{% else %}New Trip{% endif %}</a>
+      <a href="{% url 'emergency' %}" class="btn btn-danger btn-sm">🆘 SOS</a>
+    </div>
+  </div>
+{% endif %}
+  {% if messages %}
+    <div style="{% if not user.is_authenticated %}position:fixed;top:20px;right:20px;z-index:9999;max-width:400px{% endif %}">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show alert-auto-dismiss">
+          {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+{% if user.is_authenticated %}
+</main>
+{% else %}
+<footer class="footer text-center">
+  <div class="container">
+    <p>🚤 নৌকা ব্যবস্থাপনা সিস্টেম | বাংলাদেশ</p>
+    <small>© {% now "Y" %} | Made with ❤️ for Bangladesh Boatmen</small>
+  </div>
+</footer>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% load static %}
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

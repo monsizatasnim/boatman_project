@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}আবহাওয়া{% endblock %}
+{% block content %}
+<div class="page-title"><span class="page-title-icon">⛅</span>আবহাওয়ার তথ্য</div>
+<div class="info-box mb-4">
+  <button onclick="readText('আবহাওয়ার সর্বশেষ তথ্য দেখুন। বিপদ সংকেত থাকলে নৌকা চালাবেন না।')" class="btn btn-sm btn-outline-primary me-2">🔊 শুনুন</button>
+  বিপদ সংকেতে নৌকা চালাবেন না
+</div>
+{% if danger_count > 0 %}
+  <div class="card mb-4 weather-card-danger p-4"><h4 class="fw-bold">🔴 {{ danger_count }}টি বিপদ সংকেত সক্রিয়!</h4><p>আজ নৌকা না চালানো ভালো।</p></div>
+{% elif caution_count > 0 %}
+  <div class="card mb-4 weather-card-caution p-4"><h4 class="fw-bold">⚠️ {{ caution_count }}টি সতর্কতা সক্রিয়</h4><p>সতর্কতার সাথে নৌকা চালান।</p></div>
+{% else %}
+  <div class="card mb-4 weather-card-safe p-4"><h4 class="fw-bold">✅ আজ নদী নিরাপদ!</h4><p>নিরাপদে যাত্রা করুন।</p></div>
+{% endif %}
+{% if weather_updates %}
+  <div class="row g-3">
+    {% for weather in weather_updates %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 weather-card-{{ weather.condition }}">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <h5 class="fw-bold">{{ weather.region }}</h5>
+              <span style="font-size:2rem">{% if weather.condition == 'safe' %}✅{% elif weather.condition == 'caution' %}⚠️{% else %}🔴{% endif %}</span>
+            </div>
+            <div class="badge {% if weather.condition == 'safe' %}bg-success{% elif weather.condition == 'caution' %}bg-warning text-dark{% else %}bg-danger{% endif %} mb-2" style="font-size:0.9rem;padding:8px 15px">{{ weather.get_condition_display }}</div>
+            <p class="mb-2">{{ weather.description_bn|default:weather.description }}</p>
+            <div class="row g-2 mt-2">
+              <div class="col-6"><div class="p-2 rounded-2 text-center" style="background:rgba(255,255,255,0.5)"><div style="font-size:1.5rem">💨</div><div class="fw-bold">{{ weather.wind_speed_kmh }} km/h</div><small>বাতাস</small></div></div>
+              <div class="col-6"><div class="p-2 rounded-2 text-center" style="background:rgba(255,255,255,0.5)"><div style="font-size:1.5rem">🌊</div><div class="fw-bold">{{ weather.wave_height_m }} m</div><small>ঢেউ</small></div></div>
+            </div>
+            <small class="text-muted mt-2 d-block">আপডেট: {{ weather.created_at|date:"d M Y, H:i" }}</small>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><div class="card-body text-center py-5"><div style="font-size:5rem">⛅</div><h4>কোনো আবহাওয়া তথ্য নেই</h4></div></div>
+{% endif %}
+<div class="card mt-4">
+  <div class="card-body p-4">
+    <div class="section-header"><span class="section-icon">🦺</span><h5>নিরাপত্তা টিপস</h5></div>
+    <div class="row g-3">
+      <div class="col-md-4 col-6"><div class="text-center p-3 rounded-3" style="background:#e8f5e9"><div style="font-size:2.5rem">🦺</div><p class="fw-bold mb-0">লাইফ জ্যাকেট পরুন</p><small class="text-muted">Wear life jacket</small></div></div>
+      <div class="col-md-4 col-6"><div class="text-center p-3 rounded-3" style="background:#fff3e0"><div style="font-size:2.5rem">📱</div><p class="fw-bold mb-0">ফোন চার্জ রাখুন</p><small class="text-muted">Keep phone charged</small></div></div>
+      <div class="col-md-4 col-6"><div class="text-center p-3 rounded-3" style="background:#fce4ec"><div style="font-size:2.5rem">⚡</div><p class="fw-bold mb-0">ঝড়ে ফিরে আসুন</p><small class="text-muted">Return in storm</small></div></div>
+      <div class="col-md-4 col-6"><div class="text-center p-3 rounded-3" style="background:#e3f2fd"><div style="font-size:2.5rem">🔦</div><p class="fw-bold mb-0">টর্চ রাখুন</p><small class="text-muted">Keep torch</small></div></div>
+      <div class="col-md-4 col-6"><div class="text-center p-3 rounded-3" style="background:#f3e5f5"><div style="font-size:2.5rem">⚓</div><p class="fw-bold mb-0">নোঙ্গর প্রস্তুত</p><small class="text-muted">Keep anchor ready</small></div></div>
+      <div class="col-md-4 col-6"><div class="text-center p-3 rounded-3" style="background:#e0f7fa"><div style="font-size:2.5rem">🆘</div><p class="fw-bold mb-0">SOS জানুন</p><small class="text-muted">Know SOS signal</small></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
